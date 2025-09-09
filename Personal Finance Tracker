@@ -1,0 +1,139 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+struct Transaction {
+    string date;       
+    string type;       
+    string category;
+    double amount;
+};
+
+vector<Transaction> transactions;
+
+void addTransaction() {
+    Transaction t;
+    cout << "Enter date (YYYY-MM-DD): ";
+    cin >> t.date;
+    cout << "Enter type (Income/Expense): ";
+    cin >> t.type;
+    cout << "Enter category: ";
+    cin >> t.category;
+    cout << "Enter amount: ";
+    cin >> t.amount;
+    transactions.push_back(t);
+    cout << "Transaction added!\n";
+}
+
+void viewTransactions() {
+    cout << left << setw(12) << "Date" << setw(10) << "Type" << setw(15) << "Category" << setw(10) << "Amount" << endl;
+    cout << "---------------------------------------------------\n";
+    for (const auto& t : transactions) {
+        cout << setw(12) << t.date << setw(10) << t.type << setw(15) << t.category << "$" << fixed << setprecision(2) << t.amount << endl;
+    }
+}
+
+void saveToFile() {
+    ofstream file("finance_data.txt");
+    for (const auto& t : transactions) {
+        file << t.date << " " << t.type << " " << t.category << " " << t.amount << endl;
+    }
+    file.close();
+    cout << "Data saved to file.\n";
+}
+
+void loadFromFile() {
+    ifstream file("finance_data.txt");
+    Transaction t;
+    transactions.clear();
+    while (file >> t.date >> t.type >> t.category >> t.amount) {
+        transactions.push_back(t);
+    }
+    file.close();
+    cout << "Data loaded from file.\n";
+}
+
+void filterExpensesOver100() {
+    cout << "\nExpenses over $100:\n";
+    for (const auto& t : transactions) {
+        if (t.type == "Expense" && t.amount > 100) {
+            cout << t.date << " - " << t.category << " - $" << t.amount << endl;
+        }
+    }
+}
+
+void sortByAmount() {
+    sort(transactions.begin(), transactions.end(), [](Transaction a, Transaction b) {
+        return a.amount > b.amount;
+    });
+    cout << "Transactions sorted by amount (descending).\n";
+}
+
+void searchByCategory() {
+    string keyword;
+    cout << "Enter category to search: ";
+    cin >> keyword;
+    for (const auto& t : transactions) {
+        if (t.category == keyword) {
+            cout << t.date << " - " << t.type << " - $" << t.amount << endl;
+        }
+    }
+}
+
+void showMonthlyChart() {
+    // Simple map of month (1-12) to total expenses
+    double monthly[13] = {0}; // monthly[1] = Jan, monthly[12] = Dec
+    for (const auto& t : transactions) {
+        if (t.type == "Expense") {
+            int month = stoi(t.date.substr(5, 2));
+            monthly[month] += t.amount;
+        }
+    }
+
+    cout << "\nMonthly Expense Chart:\n";
+    for (int i = 1; i <= 12; ++i) {
+        cout << setw(3) << i << " | ";
+        int bars = static_cast<int>(monthly[i] / 10); // scale: 1 bar = $10
+        for (int j = 0; j < bars; ++j) cout << "#";
+        cout << " ($" << monthly[i] << ")\n";
+    }
+}
+
+void showMenu() {
+    cout << "\n--- Personal Finance Tracker ---\n";
+    cout << "1. Add Transaction\n";
+    cout << "2. View All Transactions\n";
+    cout << "3. Save to File\n";
+    cout << "4. Load from File\n";
+    cout << "5. Filter Expenses > $100\n";
+    cout << "6. Sort by Amount\n";
+    cout << "7. Search by Category\n";
+    cout << "8. Monthly ASCII Chart\n";
+    cout << "0. Exit\n";
+    cout << "Choose an option: ";
+}
+
+int main() {
+    int choice;
+    do {
+        showMenu();
+        cin >> choice;
+        switch (choice) {
+            case 1: addTransaction(); break;
+            case 2: viewTransactions(); break;
+            case 3: saveToFile(); break;
+            case 4: loadFromFile(); break;
+            case 5: filterExpensesOver100(); break;
+            case 6: sortByAmount(); break;
+            case 7: searchByCategory(); break;
+            case 8: showMonthlyChart(); break;
+            case 0: cout << "Goodbye!\n"; break;
+            default: cout << "Invalid option.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}
